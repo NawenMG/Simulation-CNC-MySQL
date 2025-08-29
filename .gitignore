@@ -1,0 +1,6 @@
+.vscode/
+no/
+mysql-primary/
+mysql-replica1/
+mysql-replica2/
+MySqlCncSimulation.session.sql

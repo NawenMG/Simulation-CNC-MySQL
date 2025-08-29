@@ -1,0 +1,18 @@
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE machine_telemetry;
+TRUNCATE TABLE machine_tool_loadouts;
+TRUNCATE TABLE tools;
+TRUNCATE TABLE work_orders;
+TRUNCATE TABLE sales_order_items;
+TRUNCATE TABLE sales_orders;
+TRUNCATE TABLE customers;
+TRUNCATE TABLE parts_catalog;
+TRUNCATE TABLE machines;
+TRUNCATE TABLE machine_types;
+TRUNCATE TABLE materials;
+TRUNCATE TABLE plants;
+TRUNCATE TABLE kpi_daily_summary;
+TRUNCATE TABLE tmp_recent_orders;
+TRUNCATE TABLE alarm_messages_archive;
+TRUNCATE TABLE prod_part_daily;
+SET FOREIGN_KEY_CHECKS = 1;

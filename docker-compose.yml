@@ -1,0 +1,111 @@
+version: "3.9"
+
+services:
+  mysql-primary:
+    image: mysql:8.4
+    container_name: mysql-primary
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: factory_cnc
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: apppass
+    command: >
+      --server-id=1
+      --log-bin=mysql-bin
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+      --innodb_flush_log_at_trx_commit=1
+      --sync_binlog=1
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-primary-data:/var/lib/mysql
+      - "./init/primary:/docker-entrypoint-initdb.d:ro"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-prootpw"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  mysql-replica1:
+    image: mysql:8.4
+    container_name: mysql-replica1
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_ROOT_HOST: "%"
+    depends_on:
+      - mysql-primary
+    command: >
+      --server-id=2
+      --relay-log=relay-log
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --read-only=ON
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-replica1-data:/var/lib/mysql
+      - "./init/replica:/docker-entrypoint-initdb.d:ro"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-prootpw"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  mysql-replica2:
+    image: mysql:8.4
+    container_name: mysql-replica2
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpw
+      MYSQL_ROOT_HOST: "%"
+    depends_on:
+      - mysql-primary
+    command: >
+      --server-id=3
+      --relay-log=relay-log
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --read-only=ON
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-replica2-data:/var/lib/mysql
+      - "./init/replica:/docker-entrypoint-initdb.d:ro"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-prootpw"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: pma
+    restart: unless-stopped
+    environment:
+      PMA_HOSTS: mysql-primary,mysql-replica1,mysql-replica2
+      PMA_USER: root
+      PMA_PASSWORD: rootpw
+    ports:
+      - "8080:80"
+    depends_on:
+      mysql-primary:
+        condition: service_healthy
+      mysql-replica1:
+        condition: service_healthy
+      mysql-replica2:
+        condition: service_healthy
+
+volumes:
+  mysql-primary-data:
+  mysql-replica1-data:
+  mysql-replica2-data:
